@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-import pandas as pd
+import pyarrow.parquet as pq
 import torch
 from torch.utils.data import DataLoader, random_split
 
@@ -17,9 +17,9 @@ def run(samples_path=None, batch_size=32, val_ratio=0.1, seed=42, max_len=512):
     samples_path = Path(samples_path) if samples_path else (data_config.OUTPUT_DIR / "samples.parquet")
     set_seed(seed)
 
-    samples = pd.read_parquet(samples_path)
+    table = pq.read_table(samples_path)
     vocabs, sizes = vocab_mod.build_vocabs(
-        samples, data_config.QUESTIONS_CSV, data_config.CONTENTS_DIR / "lectures.csv")
+        table, data_config.QUESTIONS_CSV, data_config.CONTENTS_DIR / "lectures.csv")
 
     model = UniEduRecModel(
         num_questions=sizes["num_questions"],
@@ -28,7 +28,8 @@ def run(samples_path=None, batch_size=32, val_ratio=0.1, seed=42, max_len=512):
         num_users=sizes["num_users"],
     )
 
-    dataset = UniEduRecDataset(samples, vocabs, max_len=max_len)
+    dataset = UniEduRecDataset(table, vocabs, max_len=max_len)
+    del table  # 编码后释放 arrow 表，降低内存
     n_val = max(1, int(len(dataset) * val_ratio))
     n_train = len(dataset) - n_val
     gen = torch.Generator().manual_seed(seed)

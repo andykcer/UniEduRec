@@ -1,6 +1,6 @@
 import math
 
-import pandas as pd
+import pyarrow.parquet as pq
 import pytest
 import torch
 from torch.utils.data import DataLoader, random_split
@@ -26,14 +26,14 @@ def test_training_smoke(tmp_path):
     assert total > 0
 
     # 2. vocab → model → dataset → trainer → one train step + one validation
-    samples = pd.read_parquet(tmp_path / "samples.parquet")
+    table = pq.read_table(tmp_path / "samples.parquet")
     vocabs, sizes = vocab_mod.build_vocabs(
-        samples, data_config.QUESTIONS_CSV, data_config.CONTENTS_DIR / "lectures.csv")
+        table, data_config.QUESTIONS_CSV, data_config.CONTENTS_DIR / "lectures.csv")
     model = UniEduRecModel(
         sizes["num_questions"], sizes["num_lectures"],
         sizes["num_explanations"], sizes["num_users"])
 
-    dataset = UniEduRecDataset(samples, vocabs, max_len=512)
+    dataset = UniEduRecDataset(table, vocabs, max_len=512)
     n_val = max(1, int(len(dataset) * 0.1))
     gen = torch.Generator().manual_seed(0)
     train_ds, val_ds = random_split(dataset, [len(dataset) - n_val, n_val], generator=gen)
