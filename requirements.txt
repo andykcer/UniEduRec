@@ -1,0 +1,13 @@
+# UniEduRec 依赖
+# Python 3.10+（目标 3.12+，当前开发环境 3.10）
+# 安装: pip install -r requirements.txt
+pyarrow>=15.0
+pandas>=2.0
+
+# 模型
+# 本地冒烟用 CPU 版；服务器训练请按 CUDA 版自行安装：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch>=2.0
+
+# 开发/测试
+pytest>=7.0
