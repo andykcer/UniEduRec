@@ -8,6 +8,12 @@ from . import config
 def list_user_ids(kt3_dir=None):
     """列出 KT3 目录下所有用户 id（文件名去 .csv，保留原始字符串如 "u1"）。"""
     kt3_dir = kt3_dir or config.KT3_DIR
+    if not kt3_dir.exists():
+        raise FileNotFoundError(
+            f"KT3 数据目录不存在：{kt3_dir}\n"
+            f"请把数据放在仓库同级目录 UniEduRec_Data/KT3，"
+            f"或设置环境变量 UNIEDUREC_DATA_ROOT 指向数据根目录。"
+        )
     return sorted(fname[:-4] for fname in os.listdir(kt3_dir) if fname.endswith(".csv"))
 
 

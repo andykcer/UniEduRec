@@ -2,8 +2,9 @@
 import os
 from pathlib import Path
 
-# 数据根目录（可用环境变量 UNIEDUREC_DATA_ROOT 覆盖）
-DATA_ROOT = Path(os.environ.get("UNIEDUREC_DATA_ROOT", r"E:\Recsystem\UniEduRec_Data"))
+# 数据根目录：默认取仓库同级目录的 UniEduRec_Data（跨平台，可用环境变量 UNIEDUREC_DATA_ROOT 覆盖）
+_DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[3] / "UniEduRec_Data"
+DATA_ROOT = Path(os.environ.get("UNIEDUREC_DATA_ROOT", _DEFAULT_DATA_ROOT))
 KT3_DIR = DATA_ROOT / "KT3"
 CONTENTS_DIR = DATA_ROOT / "contents"
 QUESTIONS_CSV = CONTENTS_DIR / "questions.csv"
