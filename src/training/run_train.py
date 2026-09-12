@@ -12,12 +12,15 @@ from . import vocab as vocab_mod
 from .dataset import UniEduRecDataset, collate_fn
 from .trainer import Trainer, set_seed
 
+# 训练只读这些列（时间戳列 list<int64> 内存大且模型用不到）
+_SAMPLE_COLUMNS = ["user_id", "label", "candidate_qid", "hist_q_ids", "hist_q_correct", "hist_l_ids", "hist_e_ids"]
+
 
 def run(samples_path=None, batch_size=32, val_ratio=0.1, seed=42, max_len=512):
     samples_path = Path(samples_path) if samples_path else (data_config.OUTPUT_DIR / "samples.parquet")
     set_seed(seed)
 
-    table = pq.read_table(samples_path)
+    table = pq.read_table(samples_path, columns=_SAMPLE_COLUMNS)
     vocabs, sizes = vocab_mod.build_vocabs(
         table, data_config.QUESTIONS_CSV, data_config.CONTENTS_DIR / "lectures.csv")
 
