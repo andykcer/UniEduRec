@@ -27,7 +27,6 @@ def binary_auc(scores, labels):
 
     order = np.argsort(scores)
     sorted_scores = scores[order]
-    sorted_labels = labels[order]
 
     ranks = np.empty(len(scores), dtype=float)
     i = 0
@@ -83,3 +82,32 @@ class Trainer:
         avg_loss = float(np.mean(losses))
         auc = binary_auc(np.concatenate(scores_all), np.concatenate(labels_all))
         return avg_loss, auc
+
+    def fit(self, train_loader, val_loader, epochs, ckpt_path=None, log_every=1):
+        """多 epoch 训练循环，逐 epoch 输出 train/val loss + AUC，可选存 checkpoint。"""
+        for ep in range(epochs):
+            self.model.train()
+            epoch_losses = []
+            for batch in train_loader:
+                epoch_losses.append(self.train_step(batch))
+            train_loss = float(np.mean(epoch_losses))
+            val_loss, auc = self.validate(val_loader)
+            if (ep + 1) % log_every == 0:
+                print(f"epoch {ep + 1}/{epochs}: train_loss={train_loss:.4f} val_loss={val_loss:.4f} auc={auc:.4f}")
+            if ckpt_path:
+                self.save_checkpoint(ckpt_path, ep + 1)
+
+    def save_checkpoint(self, path, epoch):
+        torch.save({
+            "model": self.model.state_dict(),
+            "sparse_opt": self.opt_sparse.state_dict(),
+            "dense_opt": self.opt_dense.state_dict(),
+            "epoch": epoch,
+        }, path)
+
+    def load_checkpoint(self, path):
+        ckpt = torch.load(path, map_location="cpu")
+        self.model.load_state_dict(ckpt["model"])
+        self.opt_sparse.load_state_dict(ckpt["sparse_opt"])
+        self.opt_dense.load_state_dict(ckpt["dense_opt"])
+        return ckpt["epoch"]

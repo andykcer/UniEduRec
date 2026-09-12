@@ -9,6 +9,9 @@ from torch.utils.data import Dataset
 
 _CHUNK = 20000  # 分块处理，限制峰值内存
 
+# 训练所需列（时间戳列 list<int64> 内存大且模型用不到）
+SAMPLE_COLUMNS = ["user_id", "label", "candidate_qid", "hist_q_ids", "hist_q_correct", "hist_l_ids", "hist_e_ids"]
+
 
 class UniEduRecDataset(Dataset):
     def __init__(self, table, vocabs, max_len=512):
