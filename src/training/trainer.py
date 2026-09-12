@@ -1,4 +1,4 @@
-"""Trainer：train_step / validate + seed + BCE + 手写 AUC。"""
+"""Trainer：train_step / validate / fit + seed + BCE + 手写 AUC + 设备管理。"""
 import random
 
 import numpy as np
@@ -14,6 +14,13 @@ def set_seed(seed):
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def get_device(device=None):
+    """解析设备：显式传入 > 自动检测 cuda > cpu。"""
+    if device:
+        return device
+    return "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def binary_auc(scores, labels):
@@ -43,11 +50,15 @@ def binary_auc(scores, labels):
 
 
 class Trainer:
-    def __init__(self, model, seed=42):
+    def __init__(self, model, seed=42, device=None):
         set_seed(seed)
-        self.model = model
+        self.device = get_device(device)
+        self.model = model.to(self.device)  # 先移设备，再建优化器（优化器持有参数引用）
         self.criterion = nn.BCEWithLogitsLoss()
-        self.opt_sparse, self.opt_dense = make_optimizers(model)
+        self.opt_sparse, self.opt_dense = make_optimizers(self.model)
+
+    def _move(self, batch):
+        return {k: (v.to(self.device) if isinstance(v, torch.Tensor) else v) for k, v in batch.items()}
 
     def _forward(self, batch):
         return self.model(
@@ -58,7 +69,8 @@ class Trainer:
 
     def train_step(self, batch):
         self.model.train()
-        out = self._forward(batch).squeeze(1)  # (B,)
+        batch = self._move(batch)
+        out = self._forward(batch).squeeze(1)
         loss = self.criterion(out, batch["label"])
         self.opt_sparse.zero_grad()
         self.opt_dense.zero_grad()
@@ -74,6 +86,7 @@ class Trainer:
         scores_all = []
         labels_all = []
         for batch in loader:
+            batch = self._move(batch)
             out = self._forward(batch).squeeze(1)
             loss = self.criterion(out, batch["label"])
             losses.append(loss.item())
@@ -106,7 +119,7 @@ class Trainer:
         }, path)
 
     def load_checkpoint(self, path):
-        ckpt = torch.load(path, map_location="cpu")
+        ckpt = torch.load(path, map_location=self.device)
         self.model.load_state_dict(ckpt["model"])
         self.opt_sparse.load_state_dict(ckpt["sparse_opt"])
         self.opt_dense.load_state_dict(ckpt["dense_opt"])

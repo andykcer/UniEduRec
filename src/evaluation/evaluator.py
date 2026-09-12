@@ -91,6 +91,7 @@ def evaluate_users(model, extracted, vocabs, seed=42, holdout=5, n_neg=99, max_l
 
 def _score_pool(model, vocabs, uid, hist_q, hist_l, hist_e, cand_pool, max_len):
     """同一历史 + 100 个不同 candidate 一次前向，返回 100 个 score。"""
+    device = next(model.parameters()).device  # 跟随模型所在设备（CPU/GPU/DataParallel）
     B = len(cand_pool)
     q_ids = [vocabs["question"][str(e["qid"])] for e in hist_q][-max_len:]
     q_correct = [int(e["correct"]) for e in hist_q][-max_len:]
@@ -101,15 +102,15 @@ def _score_pool(model, vocabs, uid, hist_q, hist_l, hist_e, cand_pool, max_len):
 
     Lq, Ll, Le = len(q_ids), len(l_ids), len(e_ids)
 
-    q_ids_t = torch.tensor([q_ids] * B, dtype=torch.long)
-    q_correct_t = torch.tensor([q_correct] * B, dtype=torch.long)
-    l_ids_t = torch.tensor([l_ids] * B, dtype=torch.long)
-    e_ids_t = torch.tensor([e_ids] * B, dtype=torch.long)
-    user_t = torch.full((B,), user_idx, dtype=torch.long)
-    cand_t = torch.tensor(cand_idx, dtype=torch.long)
-    q_len_t = torch.full((B,), Lq, dtype=torch.long)
-    l_len_t = torch.full((B,), Ll, dtype=torch.long)
-    e_len_t = torch.full((B,), Le, dtype=torch.long)
+    q_ids_t = torch.tensor([q_ids] * B, dtype=torch.long, device=device)
+    q_correct_t = torch.tensor([q_correct] * B, dtype=torch.long, device=device)
+    l_ids_t = torch.tensor([l_ids] * B, dtype=torch.long, device=device)
+    e_ids_t = torch.tensor([e_ids] * B, dtype=torch.long, device=device)
+    user_t = torch.full((B,), user_idx, dtype=torch.long, device=device)
+    cand_t = torch.tensor(cand_idx, dtype=torch.long, device=device)
+    q_len_t = torch.full((B,), Lq, dtype=torch.long, device=device)
+    l_len_t = torch.full((B,), Ll, dtype=torch.long, device=device)
+    e_len_t = torch.full((B,), Le, dtype=torch.long, device=device)
 
     out = model(user_t, q_ids_t, q_correct_t, l_ids_t, e_ids_t, cand_t, q_len_t, l_len_t, e_len_t)
     return out.squeeze(1).cpu().numpy()
