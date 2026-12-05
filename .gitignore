@@ -4,24 +4,88 @@ __pycache__/
 *$py.class
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 build/
 dist/
 
-# 虚拟环境
+# Environments
 .venv/
 venv/
 env/
+conda_envs/
 
-# IDE / 编辑器
+# IDE / OS
 .vscode/
 .idea/
-
-# 系统
 .DS_Store
 Thumbs.db
 
-# 数据产物（原始数据在仓库外 E:\Recsystem\UniEduRec_Data，此为防御性排除）
-*.parquet
+# Datasets and generated data
+data/
+datasets/
+raw_data/
+processed_data/
+cache/
+caches/
 
-# 本地工具链
+# Model weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+checkpoints/
+checkpoint/
+weights/
+
+# Experiment artifacts
+logs/
+runs/
+wandb/
+tensorboard/
+lightning_logs/
+outputs/
+experiments/
+tmp/
+
+# Large/local research artifacts
+docs/audit/
+baseline_paper/
+notion_assets/
+*.parquet
+*.jsonl
+*.log
+*.tmp
+*.cache
+
+# Local V1 / historical code (kept locally, not part of V0.0)
+src/data/
+src/model/
+src/training/
+src/evaluation/
+tests/test_eval_smoke.py
+tests/test_evaluation.py
+tests/test_extract.py
+tests/test_model.py
+tests/test_sample.py
+tests/test_smoke.py
+tests/test_split.py
+tests/test_subset.py
+tests/test_train_loop.py
+tests/test_train_loop_smoke.py
+tests/test_training.py
+tests/test_training_smoke.py
+openspec/changes/archive/
+openspec/specs/
+openspec/config.yaml
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local tooling
 .claude/

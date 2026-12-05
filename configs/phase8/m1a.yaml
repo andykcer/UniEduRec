@@ -1,0 +1,27 @@
+seed: 2026
+model: uniedurec_m1a
+d: 64
+layers: 2
+heads: 4
+max_len: 50
+batch_size: 128
+epochs: 3
+lr: 0.001
+weight_decay: 0.000001
+side_dim: 32
+age_buckets: 10
+n_courses: 3299
+n_exercises: 358267
+features:
+  video: [video_id, course_id, target_relative_age]
+  problem: [problem_id, exercise_id, target_relative_age]
+excluded:
+  - watched_union_s
+  - n_segments
+  - is_correct
+  - attempts
+  - score
+  - video_watch_ratio
+  - problem_concept
+  - problem_course
+  - context_id_as_concept
